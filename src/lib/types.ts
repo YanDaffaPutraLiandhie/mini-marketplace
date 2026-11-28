@@ -8,6 +8,7 @@ export interface Listing {
   category: string;
   created_at: string;
   location: string | null;
+  seller_email: string | null;
 }
 
 export const CATEGORIES = [
