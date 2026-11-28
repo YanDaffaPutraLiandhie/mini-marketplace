@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -19,7 +19,7 @@ import { supabase } from "@/lib/supabase";
 import { Listing } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 
-export default function ListingDetailPage() {
+function ListingDetailContent() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const listingId = params.id;
@@ -43,9 +43,9 @@ export default function ListingDetailPage() {
 
       const { data, error: fetchError } = await supabase
         .from("listings")
-      .select("*")
-      .eq("id", listingId)
-      .single();
+        .select("*")
+        .eq("id", listingId)
+        .single();
 
       if (fetchError) {
         setError(fetchError.message);
@@ -100,13 +100,13 @@ export default function ListingDetailPage() {
       // Save message to Supabase
       const { error: insertError } = await supabase
         .from("messages")
-      .insert({
-        id: crypto.randomUUID(),
-        listing_id: listing.id,
-        buyer_email: trimmedEmail,
-        seller_email: listing.seller_email,
-        message: trimmedMessage,
-      });
+        .insert({
+          id: crypto.randomUUID(),
+          listing_id: listing.id,
+          buyer_email: trimmedEmail,
+          seller_email: listing.seller_email,
+          message: trimmedMessage,
+        });
 
       if (insertError) {
         throw new Error(insertError.message);
@@ -480,5 +480,22 @@ export default function ListingDetailPage() {
         </div>
       </footer>
     </main>
+  );
+}
+
+export default function ListingDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-gray-50">
+          <div className="flex flex-col items-center gap-3 text-gray-500">
+            <Loader2 size={32} className="animate-spin text-blue-600" />
+            <p>Loading listing...</p>
+          </div>
+        </main>
+      }
+    >
+      <ListingDetailContent />
+    </Suspense>
   );
 }
